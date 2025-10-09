@@ -2,7 +2,7 @@
 Django==4.2.16
 gunicorn==23.0.0
 whitenoise==6.7.0
-python-dotenv==1.0.1
+python-dotenv==1.1.1
 
 # Biztonság / admin védelem
 django-axes==6.3.0
