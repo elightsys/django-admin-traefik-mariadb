@@ -12,4 +12,4 @@ django-otp==1.3.0
 PyMySQL==1.1.1
 
 # Ha később Postgresre váltanál, ez maradhat:
-psycopg2-binary==2.9.9
+psycopg2-binary==2.9.10
