@@ -1,0 +1,104 @@
+version: "3.9"
+
+services:
+  services:
+  mariadb:
+    image: mariadb:10.11
+    restart: unless-stopped
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./mariadb/conf.d:/etc/mysql/conf.d:ro
+      - ./mariadb/init:/docker-entrypoint-initdb.d:ro
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: django_admin
+      MARIADB_USER: django_admin
+      MARIADB_PASSWORD: StrongPassChangeMe!
+      TZ: Europe/Budapest
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+
+  django-admin:
+    build:
+      context: ./webapps/django-admin
+    restart: unless-stopped
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - ./webapps/django-admin/app:/app/app:rw
+    env_file:
+      - ./webapps/django-admin/app/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: app.settings
+      PYTHONPATH: /app/app
+      DJANGO_SUPERUSER_USERNAME: admin
+      DJANGO_SUPERUSER_EMAIL: admin@example.com
+      DJANGO_SUPERUSER_PASSWORD: demo123
+    networks:
+      - backend
+      - web
+    labels:
+      # Enable Traefik
+      - "traefik.enable=true"
+      
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.django-admin-http.rule=Host(`admin.yourdomain.com`)"
+      - "traefik.http.routers.django-admin-http.entrypoints=web"
+      - "traefik.http.routers.django-admin-http.middlewares=django-admin-https-redirect"
+      - "traefik.http.middlewares.django-admin-https-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.django-admin-https-redirect.redirectscheme.permanent=true"
+      
+      # HTTPS configuration
+      - "traefik.http.routers.django-admin.rule=Host(`admin.yourdomain.com`)"
+      - "traefik.http.routers.django-admin.entrypoints=websecure"
+      - "traefik.http.routers.django-admin.tls=true"
+      - "traefik.http.routers.django-admin.tls.certresolver=myresolver"
+      
+      # Service configuration
+      - "traefik.http.services.django-admin.loadbalancer.server.port=8000"
+      
+      # Security headers middleware
+      - "traefik.http.routers.django-admin.middlewares=django-admin-headers"
+      - "traefik.http.middlewares.django-admin-headers.headers.forcestsheader=true"
+      - "traefik.http.middlewares.django-admin-headers.headers.sslredirect=true"
+      - "traefik.http.middlewares.django-admin-headers.headers.stsincludesubdomains=true"
+      - "traefik.http.middlewares.django-admin-headers.headers.stspreload=true"
+      - "traefik.http.middlewares.django-admin-headers.headers.stsseconds=31536000"
+      
+      # Content security headers
+      - "traefik.http.middlewares.django-admin-headers.headers.contenttypenosniff=true"
+      - "traefik.http.middlewares.django-admin-headers.headers.browserxssfilter=true"
+      - "traefik.http.middlewares.django-admin-headers.headers.referrerpolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.django-admin-headers.headers.frameDeny=true"
+
+volumes:
+  mariadb_data:
+
+networks:
+  web:
+    external: true
+  backend:
+    external: false"
+      - "traefik.http.routers.django-admin.entrypoints=websecure"
+      - "traefik.http.routers.django-admin.tls=true"
+      - "traefik.http.routers.django-admin.tls.certresolver=myresolver"
+      - "traefik.http.middlewares.secure-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.secure-headers.headers.forceSTSHeader=true"
+      - "traefik.http.middlewares.secure-headers.headers.stsIncludeSubdomains=true"
+      - "traefik.http.middlewares.secure-headers.headers.stsPreload=true"
+      - "traefik.http.routers.django-admin.middlewares=secure-headers@docker"
+
+networks:
+  web:
+    external: true
+  backend:
+    external: true

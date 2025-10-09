@@ -1,0 +1,39 @@
+# MariaDB Custom Configuration for Django Admin
+
+[mysqld]
+bind-address = 0.0.0.0
+port = 3306
+max_connections = 100
+
+# Character set for Django
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+init-connect = 'SET NAMES utf8mb4'
+
+# InnoDB settings
+innodb_buffer_pool_size = 128M
+innodb_file_per_table = 1
+
+# Performance optimizations
+query_cache_type = 1
+query_cache_size = 32M
+query_cache_limit = 2M
+
+# Binary logging
+log_bin = /var/log/mysql/mysql-bin.log
+expire_logs_days = 7
+max_binlog_size = 100M
+
+# Error logging
+log_error = /var/log/mysql/error.log
+
+# Slow query log
+slow_query_log = 1
+slow_query_log_file = /var/log/mysql/slow.log
+long_query_time = 2
+
+[mysql]
+default-character-set = utf8mb4
+
+[client]
+default-character-set = utf8mb4

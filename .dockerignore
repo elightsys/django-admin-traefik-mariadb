@@ -1,0 +1,14 @@
+cat > .dockerignore <<'DOCKER'
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/*.pyd
+.env
+.env.*.local
+.git
+.gitignore
+.vscode
+.idea
+**/staticfiles/
+db.sqlite3
+DOCKER

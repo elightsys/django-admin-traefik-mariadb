@@ -1,0 +1,23 @@
+cat > .gitignore <<'GIT'
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Env
+.env
+.env.*.local
+
+# Django artefacts
+db.sqlite3
+staticfiles/
+**/staticfiles/
+
+# Docker
+*.log
+
+# IDE
+.vscode/
+.idea/
+GIT

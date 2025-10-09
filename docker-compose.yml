@@ -1,0 +1,44 @@
+services:
+  mariadb:
+    image: mariadb:10.11
+    restart: unless-stopped
+    volumes:
+      - mariadb_data:/var/lib/mysql
+      - ./mariadb/conf.d:/etc/mysql/conf.d:ro
+      - ./mariadb/init:/docker-entrypoint-initdb.d:ro
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: django_admin
+      MARIADB_USER: django_admin
+      MARIADB_PASSWORD: StrongPassChangeMe!
+      TZ: Europe/Budapest
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    security_opt:
+      - no-new-privileges:true
+
+  django-admin:
+    build:
+      context: ./webapps/django-admin
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - ./webapps/django-admin/app:/app/app:rw
+    env_file:
+      - ./webapps/django-admin/app/.env
+    environment:
+      DJANGO_SETTINGS_MODULE: app.settings
+      PYTHONPATH: /app/app
+      DJANGO_SUPERUSER_USERNAME: admin
+      DJANGO_SUPERUSER_EMAIL: admin@example.com
+      DJANGO_SUPERUSER_PASSWORD: demo123
+    ports:
+      - "8000:8000"
+
+volumes:
+  mariadb_data:
