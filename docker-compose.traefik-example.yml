@@ -97,8 +97,8 @@ networks:
       - "traefik.http.middlewares.secure-headers.headers.stsPreload=true"
       - "traefik.http.routers.django-admin.middlewares=secure-headers@docker"
 
-networks:
-  web:
-    external: true
-  backend:
-    external: true
+#networks:
+#  web:
+#    external: true
+#  backend:
+#    external: true
